@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reservoir Water Level Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f6f9; margin: 20px; }
+        h1 { color: #2c3e50; text-align: center; }
+        .dashboard-container { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; margin-top: 20px; }
+        .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); width: 280px; }
+        .card h3 { margin-top: 0; color: #2980b9; }
+        .metric { font-size: 1.2rem; margin: 8px 0; }
+        .loading { text-align: center; font-size: 1.2rem; color: #7f8c8d; }
+    </style>
+</head>
+<body>
+
+    <h1>Live Reservoir Water Levels & Capacity</h1>
+    <div id="loading-text" class="loading">Fetching real-time data from Google Sheets...</div>
+    
+    <div class="dashboard-container" id="dashboard">
+        </div>
+
+    <script>
+        // PASTE YOUR DEPLOYED WEB APP URL HERE:
+        const API_URL = "https://script.google.com/macros/s/AKfycbw-4BQnlTco-rJW8ek4ODRhTvpvYqtIMIeMz_yjbX2HTLcprvtaYAID644emH76OClI/exec";
+
+        async function fetchDashboardData() {
+            try {
+                const response = await fetch(API_URL);
+                const data = await response.json();
+                
+                // Hide loading message
+                document.getElementById('loading-text').style.display = 'none';
+                
+                const container = document.getElementById('dashboard');
+                container.innerHTML = ""; // Clear existing grid placeholder
+
+                // Loop through your rows to render components dynamically
+                data.forEach(item => {
+                    // Note: JSON keys match your clean Google Sheet headers with spaces changed to underscores (_)
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    card.innerHTML = `
+                        <h3>${item.Select_Reservoir || item.Reservoir || 'Unknown Reservoir'}</h3>
+                        <p class="metric"><strong>Range:</strong> ${item.Select_Range || item.Range || '-'}</p>
+                        <p class="metric"><strong>Water Depth:</strong> ${item.Current_Water_Depth_ft_ || item.Water_Depth_ft || '0'} ft</p>
+                        <p class="metric"><strong>Capacity:</strong> ${item.Gross_Storage_Present_Capacity_Acft_ || item.Gross_Storage_Acft || '0'} Acft</p>
+                    `;
+                    container.appendChild(card);
+                });
+
+            } catch (error) {
+                console.error("Error reading dashboard payload:", error);
+                document.getElementById('loading-text').innerText = "Failed to load dashboard data. Please verify deployment permissions.";
+            }
+        }
+
+        // Run data compilation when page finishes rendering
+        fetchDashboardData();
+    </script>
+</body>
+</html>
